@@ -100,3 +100,5 @@ async function go(){const h=location.hash.slice(1)||'beranda';$('#nav').classLis
 $('#burger').onclick=()=>$('#nav').classList.toggle('show');$('#yr').textContent=new Date().getFullYear();
 addEventListener('hashchange',go);sb.auth.onAuthStateChange(e=>{if(e=='SIGNED_OUT'){user=null;role='tamu';nav()}});
 (async()=>{await Promise.all([who(),get('pengaturan',{ord:'kunci',asc:1}).then(d=>d.forEach(r=>P[r.kunci]=r.nilai))]);foot();go()})();
+const GFORM="https://docs.google.com/forms/d/e/1FAIpQLSdpgUuX9KSHTKSdPuc7W7_I3sAsfIQVHSpE6GgeMrKzdEHZ2w/viewform?usp=dialog";
+R.ppdb=async()=>sec('PPDB / Penerimaan Murid Baru',`<div class="box"><h3>Informasi pendaftaran</h3><p>${nl(P.info_ppdb)}</p><p><a class="btn gold" href="${GFORM}" target="_blank" rel="noopener">Isi formulir pendaftaran online</a></p></div>`);
