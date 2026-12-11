@@ -16,7 +16,7 @@ const T={
  ppdb:{t:'Pendaftar PPDB',f:[['nama','Nama Calon Siswa','text',1],['nik','NIK (16 digit)','text',1],['tgl_lahir','Tanggal Lahir','date',1],['jk','L/P','sel:L,P',1],['asal','Asal TK/RA'],['wali','Nama Orang Tua','text',1],['hp','No. HP/WA','tel',1],['alamat','Alamat','area',1],['status','Status','sel:Baru,Diverifikasi,Diterima,Ditolak']]},
  pesan:{t:'Pesan Masuk',f:[['nama','Nama','text',1],['email','Email','email',1],['isi','Pesan','area',1]]}
 };
-const MENU=[['beranda','Beranda'],['profil','Profil'],['guru','Guru & Tendik'],['siswa','Siswa'],['akademik','Akademik'],['kurikulum','Kurikulum'],['prestasi','Prestasi'],['kegiatan','Kegiatan'],['berita','Berita'],['galeri','Galeri'],['ppdb','PPDB'],['kontak','Kontak']];
+const MENU=[['beranda','Beranda'],['profil','Profil'],['guru','Guru & Tendik'],['siswa','Siswa'],['akademik','Akademik'],['kurikulum','Kurikulum'],['prestasi','Prestasi'],['kegiatan','Kegiatan'],['berita','Berita'],['galeri','Galeri'],['ppdb','PPDB'],['penilaian','Penilaian'],['kontak','Kontak']];
 const KEYS=['nama_kepala','sambutan','profil','visi','misi','akademik','kurikulum','info_ppdb','alamat','telepon','email'];
 
 async function get(t,q={}){let r=sb.from(t).select('*').order(q.ord||'created_at',{ascending:!!q.asc});if(q.lim)r=r.limit(q.lim);
@@ -102,3 +102,6 @@ addEventListener('hashchange',go);sb.auth.onAuthStateChange(e=>{if(e=='SIGNED_OU
 (async()=>{await Promise.all([who(),get('pengaturan',{ord:'kunci',asc:1}).then(d=>d.forEach(r=>P[r.kunci]=r.nilai))]);foot();go()})();
 const GFORM="https://docs.google.com/forms/d/e/1FAIpQLSdpgUuX9KSHTKSdPuc7W7_I3sAsfIQVHSpE6GgeMrKzdEHZ2w/viewform?usp=dialog";
 R.ppdb=async()=>sec('PPDB / Penerimaan Murid Baru',`<div class="box"><h3>Informasi pendaftaran</h3><p>${nl(P.info_ppdb)}</p><p><a class="btn gold" href="${GFORM}" target="_blank" rel="noopener">Isi formulir pendaftaran online</a></p></div>`);
+const PENILAIAN="https://min1berau.github.io/e-pkmpjok/";
+R.penilaian=async()=>{if(role=='tamu'){location.hash='login';return''}
+ return sec('Aplikasi Penilaian',`<div class="box"><h3>e-PKM PJOK</h3><p>Aplikasi penilaian untuk guru MIN 1 Berau. Tekan tombol di bawah untuk membuka aplikasi di tab baru.</p><p><a class="btn gold" href="${PENILAIAN}" target="_blank" rel="noopener">Buka aplikasi penilaian</a></p></div>`)};
