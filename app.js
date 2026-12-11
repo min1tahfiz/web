@@ -73,7 +73,7 @@ async function collect(f,cols){const o={};for(const[k,,ty]of cols){const el=f.el
 async function pubSubmit(e,t){e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=1;
  try{const o=await collect(f,T[t].f.filter(x=>x[0]!='status'));const{error}=await sb.from(t).insert(o);if(error)throw error;f.reset();toast(t=='ppdb'?'Pendaftaran terkirim. Madrasah akan menghubungi lewat WhatsApp.':'Pesan terkirim.')}catch(x){toast(x.message,1)}b.disabled=0}
 
-async function admBody(){const t=A.tab,el=$('#adm');
+async function admBody(){const t=A.tab,el=$('#adm');if(t=='berita')ticker();
  if(t=='pengaturan'){el.innerHTML=`<form class="box form" onsubmit="saveSet(event)"><p class="muted">Teks di sini tampil di halaman Beranda, Profil, Akademik, Kurikulum, PMBM, dan Kontak.</p>${KEYS.map(k=>fld([k,k=='info_ppdb'?'Info PMBM':k.replace('_',' ').replace(/^./,c=>c.toUpperCase()),['alamat','telepon','email','nama_kepala'].includes(k)?'text':'area'],P[k])).join('')}<button class="btn">Simpan pengaturan</button></form>`;return}
  if(t=='pengguna'){const u=await get('profiles',{ord:'email',asc:1});el.innerHTML=`<div class="box"><p class="muted">Akun baru dibuat di Supabase → Authentication → Add user, lalu atur perannya di sini. Admin: semua akses. Operator: kelola data tanpa hapus. Guru: lihat data siswa & guru.</p><table class="tbl"><tr><th>Email</th><th>Peran</th></tr>${u.map(x=>`<tr><td>${esc(x.email)}</td><td><select onchange="setRole('${x.id}',this.value)">${['admin','operator','guru'].map(r=>`<option ${r==x.role?'selected':''}>${r}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`;return}
  A.rows=await get(t);A.q='';const can=role!='guru';
@@ -102,6 +102,15 @@ function foot(){$('#finfo').innerHTML=`${esc(P.alamat)}<br>${esc(P.telepon)} · 
 async function go(){const h=location.hash.slice(1)||'beranda';$('#nav').classList.remove('show');$('#app').innerHTML='<div class="load">Memuat…</div>';
  try{$('#app').innerHTML=await (R[h]||R.beranda)()}catch(x){$('#app').innerHTML=`<p class="wrap">Gagal memuat halaman: ${esc(x.message)}. Periksa koneksi internet.</p>`}
  if(h=='admin'&&role!='tamu')admBody();mark();scrollTo(0,0)}
+// Hari, tanggal, jam (zona WITA)
+const jamF=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function jam(){const p={};jamF.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);$('#jam').textContent=`📅 ${p.weekday}, ${p.day} ${p.month} ${p.year}, ${p.hour}:${p.minute}:${p.second} WITA`.toUpperCase()}
+jam();setInterval(jam,1000);
+// Tulisan berjalan: pengumuman terbaru + kalimat sambutan
+async function ticker(){const{data}=await sb.from('berita').select('judul,tanggal').eq('kategori','Pengumuman').order('tanggal',{ascending:false}).limit(5);
+ const t=$('#tk');t.innerHTML=[...(data||[]).map(x=>`<a href="#berita"><em>${tgl(x.tanggal)}</em> ${esc(x.judul)}</a>`),'<a href="#beranda"><b>SELAMAT DATANG DI PORTAL LAYANAN DIGITAL MIN 1 BERAU</b></a>'].join('');
+ t.style.animationDuration=Math.max(20,t.textContent.length*.2)+'s'}
+ticker();
 $('#burger').onclick=()=>$('#nav').classList.toggle('show');$('#yr').textContent=new Date().getFullYear();
 addEventListener('hashchange',go);sb.auth.onAuthStateChange(e=>{if(e=='SIGNED_OUT'){user=null;role='tamu';nav()}});
 (async()=>{await Promise.all([who(),get('pengaturan',{ord:'kunci',asc:1}).then(d=>d.forEach(r=>P[r.kunci]=r.nilai))]);foot();go()})();
